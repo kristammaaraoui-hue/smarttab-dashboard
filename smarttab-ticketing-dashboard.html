@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTab — Ticketing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════
+       THEME TOKENS — dark (default) + light
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg-page:        #07101f;
+      --bg-nav:         rgba(7, 16, 31, 0.82);
+      --bg-card:        #0d1b30;
+      --bg-card-deep:   #091525;
+      --bg-input:       #0d1b30;
+      --bg-row-hover:   rgba(59,130,246,.06);
+      --bg-row-expand:  rgba(59,130,246,.04);
+      --bg-thead:       #091525;
+      --bg-row-alt:     rgba(255,255,255,.015);
+      --border:         rgba(255,255,255,.08);
+      --border-strong:  rgba(255,255,255,.13);
+      --border-focus:   #3b82f6;
+      --text-primary:   #f0f6ff;
+      --text-secondary: #7fa3c8;
+      --text-muted:     #4d6e8a;
+      --accent:         #3b82f6;
+      --accent-glow:    rgba(59,130,246,.25);
+      --accent-hover:   #60a5fa;
+      --accent-green:   #10b981;
+      --accent-red:     #f43f5e;
+      --accent-amber:   #f59e0b;
+      --accent-violet:  #8b5cf6;
+      --accent-cyan:    #06b6d4;
+      --shadow-card:    0 4px 24px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.04) inset;
+      --shadow-panel:   0 24px 64px rgba(0,0,0,.7);
+      --radius:         12px;
+      --radius-sm:      8px;
+      --radius-xs:      5px;
+      --nav-h:          60px;
+    }
+
+    body.light {
+      --bg-page:        #eef2f8;
+      --bg-nav:         rgba(255,255,255,.92);
+      --bg-card:        #ffffff;
+      --bg-card-deep:   #f4f7fb;
+      --bg-input:       #ffffff;
+      --bg-row-hover:   rgba(59,130,246,.05);
+      --bg-row-expand:  rgba(59,130,246,.03);
+      --bg-thead:       #f8fafd;
+      --bg-row-alt:     rgba(0,0,0,.018);
+      --border:         rgba(0,0,0,.09);
+      --border-strong:  rgba(0,0,0,.15);
+      --border-focus:   #3b82f6;
+      --text-primary:   #0d1829;
+      --text-secondary: #4b6a8a;
+      --text-muted:     #8ba4be;
+      --accent-glow:    rgba(59,130,246,.15);
+      --shadow-card:    0 2px 16px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+      --shadow-panel:   0 16px 48px rgba(0,0,0,.18);
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET + BASE
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══════════════════════════════════════════════
+       NAV — glassmorphism
+    ═══════════════════════════════════════════════ */
+    .nav {
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      height: var(--nav-h);
+      gap: 0;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+      margin-right: 40px;
+      white-space: nowrap;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 0 16px rgba(59,130,246,.4);
+      flex-shrink: 0;
+    }
+    .nav-tabs { display: flex; flex: 1; }
+    .nav-tab {
+      padding: 0 16px;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: 'Open Sans', sans-serif;
+    }
+    .theme-toggle:hover { color: var(--text-primary); border-color: var(--accent); }
+
+    /* ═══════════════════════════════════════════════
+       PAGE LAYOUT
+    ═══════════════════════════════════════════════ */
+    .page-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 48px 64px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       PAGE HEADER
+    ═══════════════════════════════════════════════ */
+    .page-header { margin-bottom: 28px; }
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      background: linear-gradient(135deg, var(--text-primary) 40%, var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    /* ═══════════════════════════════════════════════
+       STAT CARDS — per-metric accent tops
+    ═══════════════════════════════════════════════ */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform .15s, box-shadow .15s;
+      position: relative;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card), 0 8px 32px var(--accent-glow);
+    }
+    .stat-card-accent {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent 80%);
+    }
+    .stat-card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stat-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 12%, transparent);
+      font-size: 17px;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       TOOLBAR
+    ═══════════════════════════════════════════════ */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+    }
+    .search-icon-svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px 10px 40px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* ═══════════════════════════════════════════════
+       DATE FILTER — custom, no native inputs
+    ═══════════════════════════════════════════════ */
+    .date-filter-wrap { position: relative; }
+    .date-trigger {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 250px;
+      user-select: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .date-trigger:hover { border-color: var(--border-focus); }
+    .date-trigger.open {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .date-trigger-label { flex: 1; }
+    .date-chevron {
+      color: var(--text-muted);
+      transition: transform .2s;
+      display: flex;
+      align-items: center;
+    }
+    .date-trigger.open .date-chevron { transform: rotate(180deg); }
+
+    .date-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 400;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-panel);
+      padding: 16px;
+      min-width: 360px;
+      display: none;
+    }
+    .date-panel.open { display: block; }
+
+    /* segmented mode toggle */
+    .date-mode-toggle {
+      display: flex;
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 16px;
+    }
+    .date-mode-btn {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: calc(var(--radius-sm) - 3px);
+      background: transparent;
+      border: none;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center;
+    }
+    .date-mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59,130,246,.4);
+    }
+
+    /* custom date fields */
+    .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .date-field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 6px;
+    }
+    .date-field-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 8px 10px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color .15s;
+      min-height: 36px;
+    }
+    .date-field-trigger:hover { border-color: var(--border-focus); }
+    .date-field-trigger.has-value { color: var(--text-primary); }
+    .date-field-trigger:not(.has-value) { color: var(--text-muted); }
+    .date-field-val { flex: 1; }
+
+    /* mini calendar popup */
+    .mini-cal {
+      position: absolute;
+      z-index: 500;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-panel);
+      padding: 12px;
+      min-width: 220px;
+      display: none;
+    }
+    .mini-cal.open { display: block; }
+    .mini-cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .mini-cal-nav {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      color: var(--text-secondary);
+      font-size: 14px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color .15s, border-color .15s;
+      font-family: 'Open Sans', sans-serif;
+      line-height: 1;
+    }
+    .mini-cal-nav:hover { color: var(--accent); border-color: var(--accent); }
+    .mini-cal-month {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .mini-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .mini-cal-dow {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 3px 0 5px;
+    }
+    .mini-cal-day {
+      text-align: center;
+      font-size: 12px;
+      padding: 5px 3px;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: background .1s, color .1s;
+      min-width: 0;
+    }
+    .mini-cal-day:hover { background: var(--bg-row-hover); color: var(--text-primary); }
+    .mini-cal-day.today { color: var(--accent); font-weight: 700; }
+    .mini-cal-day.selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .mini-cal-day.empty { pointer-events: none; }
+    .mini-cal-clear {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      text-align: center;
+    }
+    .mini-cal-clear button {
+      background: none;
+      border: none;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color .15s;
+    }
+    .mini-cal-clear button:hover { color: var(--accent-red); }
+
+    .date-panel-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: var(--radius-xs);
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59,130,246,.35);
+    }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(59,130,246,.5); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+
+    /* ═══════════════════════════════════════════════
+       EXPORT BUTTON
+    ═══════════════════════════════════════════════ */
+    .btn-export {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn-export:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(16,185,129,.15);
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESULT META
+    ═══════════════════════════════════════════════ */
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════════════════
+       TABLE CARD
+    ═══════════════════════════════════════════════ */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .table-scroll { overflow-x: auto; max-height: calc(100vh - 340px); overflow-y: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 1100px;
+    }
+
+    /* sticky header */
+    thead tr {
+      background: var(--bg-thead);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-thead);
+      z-index: 10;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color .15s;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    th:hover { color: var(--text-primary); }
+    th .sort-icon {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 10px;
+      opacity: .35;
+      transition: opacity .15s;
+    }
+    th.sort-asc .sort-icon, th.sort-desc .sort-icon { opacity: 1; color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-row-hover); }
+    tbody tr.expanded-row { background: var(--bg-row-expand); }
+
+    /* alternating row tint on even rows */
+    tbody tr:nth-child(even) { background: var(--bg-row-alt); }
+    tbody tr:nth-child(even):hover { background: var(--bg-row-hover); }
+
+    td {
+      padding: 11px 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+    td.text-right { text-align: right; }
+    td.td-muted { color: var(--text-secondary); font-size: 12.5px; }
+
+    /* ── Merchant row — bold, left accent bar ── */
+    tr.merchant-row td:first-child {
+      border-left: 3px solid var(--accent);
+    }
+    tr.merchant-row td { padding-top: 13px; padding-bottom: 13px; }
+
+    /* ── Event row ── */
+    tr.event-row td:first-child { border-left: 3px solid transparent; }
+    tr.event-row td { background: rgba(59,130,246,.018); }
+    tr.event-row:hover td { background: var(--bg-row-hover); }
+
+    /* ── Tier row ── */
+    tr.tier-row td { font-size: 12.5px; }
+    tr.tier-row td:first-child { border-left: 3px solid transparent; }
+
+    .nested-row td:nth-child(2) { padding-left: 28px; }
+    .tier-row td:nth-child(3)   { padding-left: 28px; }
+
+    /* Expand button */
+    .expand-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 2px 6px 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 700;
+      transition: color .15s;
+    }
+    .expand-btn:hover { color: var(--accent); }
+    .expand-btn.open { color: var(--accent); }
+    .expand-chevron {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: rgba(59,130,246,.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      transition: transform .2s, background .15s;
+      flex-shrink: 0;
+    }
+    .expand-btn.open .expand-chevron {
+      transform: rotate(90deg);
+      background: rgba(59,130,246,.2);
+    }
+    .expand-btn:hover .expand-chevron { background: rgba(59,130,246,.2); }
+
+    .event-expand-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      padding: 2px 6px 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 600;
+      transition: color .15s;
+    }
+    .event-expand-btn:hover { color: var(--accent); }
+    .event-expand-btn.open { color: var(--accent); }
+    .event-chevron {
+      font-size: 9px;
+      transition: transform .2s;
+      display: inline-block;
+      color: var(--text-muted);
+    }
+    .event-expand-btn.open .event-chevron { transform: rotate(90deg); }
+    .event-date-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      padding-left: 19px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+    .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .8; }
+    .badge-green { background: rgba(16,185,129,.12); color: var(--accent-green); border: 1px solid rgba(16,185,129,.2); }
+    .badge-blue  { background: rgba(59,130,246,.12); color: var(--accent); border: 1px solid rgba(59,130,246,.2); }
+
+    /* Money */
+    .money { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .money-green { color: var(--accent-green); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 72px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state .big { font-size: 36px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); }
+
+    /* ═══════════════════════════════════════════════
+       SVG ICONS (inline, no emoji in UI chrome)
+    ═══════════════════════════════════════════════ */
+    .icon-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      .stat-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0 20px; }
+      .nav-logo { margin-right: 16px; }
+      .nav-tab { padding: 0 10px; font-size: 12.5px; }
+      .page-content { padding: 20px 20px 40px; }
+      .stat-row { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-wrap { max-width: 100%; }
+      .date-trigger { min-width: 0; width: 100%; }
+      .date-panel { min-width: 0; width: 100%; left: 0; }
+      .btn-export { justify-content: center; }
+      .table-scroll { max-height: none; }
+    }
+    @media (max-width: 480px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .stat-value { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-logo" href="overview.html">
+        <span class="nav-logo-icon">⚡</span>
+        SmartTab
+      </a>
+      <div class="nav-tabs">
+        <a class="nav-tab" href="overview.html">Overview</a>
+        <a class="nav-tab active" href="smarttab-ticketing-dashboard.html">Ticketing</a>
+        <a class="nav-tab" href="#">Merchants</a>
+        <a class="nav-tab" href="#">Payouts</a>
+        <a class="nav-tab" href="#">Settings</a>
+      </div>
+      <div class="nav-right">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+          <svg class="icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="themeBtnLabel">Light</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ PAGE ═══ -->
+  <div class="page-content">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div class="page-title">Ticketing</div>
+      <div class="page-subtitle">All merchants · events · tiers · sales</div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <!-- Search -->
+      <div class="search-wrap">
+        <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search merchant or event…" oninput="handleSearch()" />
+      </div>
+
+      <!-- Custom date filter -->
+      <div class="date-filter-wrap" id="dateFilterWrap">
+        <div class="date-trigger" id="dateTrigger" onclick="toggleDatePanel()">
+          <svg class="icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="date-trigger-label" id="dateTriggerLabel">All dates</span>
+          <span class="date-chevron">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+
+        <div class="date-panel" id="datePanel">
+          <!-- Mode toggle -->
+          <div class="date-mode-toggle">
+            <button class="date-mode-btn active" id="tabEventDate" onclick="setDateMode('event')">Event Date</button>
+            <button class="date-mode-btn" id="tabSaleDate" onclick="setDateMode('sale')">Sale Date</button>
+          </div>
+
+          <!-- Custom date fields -->
+          <div class="date-fields">
+            <!-- FROM -->
+            <div>
+              <div class="date-field-label">From</div>
+              <div class="date-field-trigger" id="fromTrigger" onclick="toggleMiniCal('from', event)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="date-field-val" id="fromDisplay">Select date</span>
+              </div>
+              <div class="mini-cal" id="calFrom"></div>
+              <input type="hidden" id="dateFrom" />
+            </div>
+            <!-- TO -->
+            <div>
+              <div class="date-field-label">To</div>
+              <div class="date-field-trigger" id="toTrigger" onclick="toggleMiniCal('to', event)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="date-field-val" id="toDisplay">Select date</span>
+              </div>
+              <div class="mini-cal" id="calTo"></div>
+              <input type="hidden" id="dateTo" />
+            </div>
+          </div>
+
+          <div class="date-panel-actions">
+            <button class="btn-sm btn-primary" onclick="applyDateFilter()">Apply</button>
+            <button class="btn-sm btn-ghost" onclick="clearDateFilter()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <button class="btn-export" onclick="exportToExcel()">
+        <svg class="icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export to Excel
+      </button>
+    </div>
+
+    <!-- Result meta -->
+    <div class="result-meta" id="resultMeta"></div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-scroll">
+        <table id="ticketingTable">
+          <thead>
+            <tr>
+              <th onclick="sortBy('merchant')" id="th-merchant">Merchant <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('event')" id="th-event">Event <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('tier')" id="th-tier">Tier <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('price')" id="th-price" style="text-align:right">Price <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('sold')" id="th-sold" style="text-align:right">Sold <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('gross')" id="th-gross" style="text-align:right">Gross Revenue <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('stFee')" id="th-stFee" style="text-align:right">SmartTab Fee <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('merchFee')" id="th-merchFee" style="text-align:right">Merchant Fee <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('netPayout')" id="th-netPayout" style="text-align:right">Net Payout <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('status')" id="th-status">Status <span class="sort-icon">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+
+  <script>
+    /* ═══════════════════════════════════════════════
+       MINI CALENDAR — custom date picker (Rule 9)
+    ═══════════════════════════════════════════════ */
+    const calState = {
+      from: { selected: null, display: new Date() },
+      to:   { selected: null, display: new Date() }
+    };
+
+    const MONTHS = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+    const DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const TODAY  = new Date().toISOString().slice(0,10);
+
+    function renderMiniCal(which) {
+      const state   = calState[which];
+      const cal     = document.getElementById(which === 'from' ? 'calFrom' : 'calTo');
+      const year    = state.display.getFullYear();
+      const month   = state.display.getMonth();
+      const first   = new Date(year, month, 1).getDay();
+      const days    = new Date(year, month + 1, 0).getDate();
+
+      let html = `
+        <div class="mini-cal-header">
+          <button class="mini-cal-nav" onclick="calNav('${which}',-1)">&#8249;</button>
+          <span class="mini-cal-month">${MONTHS[month]} ${year}</span>
+          <button class="mini-cal-nav" onclick="calNav('${which}',1)">&#8250;</button>
+        </div>
+        <div class="mini-cal-grid">
+          ${DAYS.map(d => `<div class="mini-cal-dow">${d}</div>`).join('')}
+          ${Array(first).fill('<div class="mini-cal-day empty"></div>').join('')}
+      `;
+
+      for (let d = 1; d <= days; d++) {
+        const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const cls = [
+          'mini-cal-day',
+          state.selected === ds ? 'selected' : '',
+          TODAY === ds ? 'today' : ''
+        ].filter(Boolean).join(' ');
+        html += `<div class="${cls}" onclick="calSelect('${which}','${ds}')">${d}</div>`;
+      }
+      html += `</div>`;
+      if (state.selected) {
+        html += `<div class="mini-cal-clear"><button onclick="calClear('${which}')">Clear date</button></div>`;
+      }
+      cal.innerHTML = html;
+    }
+
+    function toggleMiniCal(which, e) {
+      e.stopPropagation();
+      const calFrom = document.getElementById('calFrom');
+      const calTo   = document.getElementById('calTo');
+      if (which === 'from') {
+        calTo.classList.remove('open');
+        const isOpen = calFrom.classList.toggle('open');
+        if (isOpen) renderMiniCal('from');
+      } else {
+        calFrom.classList.remove('open');
+        const isOpen = calTo.classList.toggle('open');
+        if (isOpen) renderMiniCal('to');
+      }
+    }
+
+    function calNav(which, dir) {
+      calState[which].display.setMonth(calState[which].display.getMonth() + dir);
+      renderMiniCal(which);
+    }
+
+    function calSelect(which, dateStr) {
+      calState[which].selected = dateStr;
+      document.getElementById(which === 'from' ? 'dateFrom' : 'dateTo').value = dateStr;
+      const trigger = document.getElementById(which === 'from' ? 'fromTrigger' : 'toTrigger');
+      const display = document.getElementById(which === 'from' ? 'fromDisplay' : 'toDisplay');
+      const [y,m,d] = dateStr.split('-');
+      display.textContent = new Date(+y,+m-1,+d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+      trigger.classList.add('has-value');
+      document.getElementById(which === 'from' ? 'calFrom' : 'calTo').classList.remove('open');
+      renderMiniCal(which);
+    }
+
+    function calClear(which) {
+      calState[which].selected = null;
+      document.getElementById(which === 'from' ? 'dateFrom' : 'dateTo').value = '';
+      const trigger = document.getElementById(which === 'from' ? 'fromTrigger' : 'toTrigger');
+      const display = document.getElementById(which === 'from' ? 'fromDisplay' : 'toDisplay');
+      display.textContent = 'Select date';
+      trigger.classList.remove('has-value');
+      renderMiniCal(which);
+    }
+
+    /* close mini-cals on outside click */
+    document.addEventListener('click', e => {
+      ['calFrom','calTo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.contains(e.target)) el.classList.remove('open');
+      });
+    });
+
+    /* ═══════════════════════════════════════════════
+       DATA
+    ═══════════════════════════════════════════════ */
+    const RAW_DATA = [
+      {
+        merchantId: 1, merchant: "The Rustic Barrel",
+        events: [
+          {
+            eventId: 101, event: "Summer Jazz Night",
+            eventDate: "2026-07-12", saleDate: "2026-06-01",
+            tiers: [
+              { tier: "General Admission", price: 35, sold: 120 },
+              { tier: "VIP Table",          price: 95, sold: 18  },
+              { tier: "Early Bird",         price: 25, sold: 55  }
+            ]
+          },
+          {
+            eventId: 102, event: "Wine & Cheese Tasting",
+            eventDate: "2026-08-03", saleDate: "2026-06-15",
+            tiers: [
+              { tier: "Standard",    price: 65,  sold: 40 },
+              { tier: "VIP Pairing", price: 120, sold: 12 }
+            ]
+          }
+        ]
+      },
+      {
+        merchantId: 2, merchant: "Neon Rooftop Bar",
+        events: [
+          {
+            eventId: 201, event: "New Year's Eve Bash",
+            eventDate: "2026-12-31", saleDate: "2026-06-20",
+            tiers: [
+              { tier: "General",   price: 75,  sold: 200 },
+              { tier: "Premium",   price: 150, sold: 50  },
+              { tier: "Ultra VIP", price: 350, sold: 10  }
+            ]
+          }
+        ]
+      },
+      {
+        merchantId: 3, merchant: "Harbor House Kitchen",
+        events: [
+          {
+            eventId: 301, event: "Chef's Table Experience",
+            eventDate: "2026-07-25", saleDate: "2026-06-10",
+            tiers: [
+              { tier: "Single Seat", price: 180, sold: 16 },
+              { tier: "Pair",        price: 340, sold: 8  }
+            ]
+          },
+          {
+            eventId: 302, event: "Seafood Festival",
+            eventDate: "2026-08-15", saleDate: "2026-07-01",
+            tiers: [
+              { tier: "Adult",    price: 55,  sold: 300 },
+              { tier: "Child",    price: 20,  sold: 180 },
+              { tier: "Family 4", price: 130, sold: 45  }
+            ]
+          }
+        ]
+      },
+      {
+        merchantId: 4, merchant: "The Blue Anchor Pub",
+        events: [
+          {
+            eventId: 401, event: "Trivia Night Live",
+            eventDate: "2026-07-05", saleDate: "2026-06-25",
+            tiers: [
+              { tier: "Per Person", price: 15, sold: 88 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const ST_FEE_RATE   = 0.05;
+    const MERCH_FEE_PCT = 0.08;
+
+    function calcFees(price, sold) {
+      const gross     = price * sold;
+      const stFee     = gross * ST_FEE_RATE;
+      const merchFee  = gross * MERCH_FEE_PCT;
+      const netPayout = gross - stFee - merchFee;
+      return { gross, stFee, merchFee, netPayout };
+    }
+
+    /* ═══════════════════════════════════════════════
+       STATE
+    ═══════════════════════════════════════════════ */
+    let sortCol   = null;
+    let sortDir   = 'asc';
+    let searchQ   = '';
+    let dateMode  = 'event';
+    let dateFrom  = '';
+    let dateTo    = '';
+    let expandedMerchants = new Set();
+    let expandedEvents    = new Set();
+
+    /* ═══════════════════════════════════════════════
+       THEME
+    ═══════════════════════════════════════════════ */
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      document.getElementById('themeBtnLabel').textContent =
+        document.body.classList.contains('light') ? 'Dark' : 'Light';
+    }
+
+    /* ═══════════════════════════════════════════════
+       NAV TABS
+    ═══════════════════════════════════════════════ */
+    function switchTab(e) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+    }
+
+    /* ═══════════════════════════════════════════════
+       DATE PANEL
+    ═══════════════════════════════════════════════ */
+    function toggleDatePanel() {
+      const panel   = document.getElementById('datePanel');
+      const trigger = document.getElementById('dateTrigger');
+      const open    = panel.classList.toggle('open');
+      trigger.classList.toggle('open', open);
+    }
+
+    function setDateMode(mode) {
+      dateMode = mode;
+      document.getElementById('tabEventDate').classList.toggle('active', mode === 'event');
+      document.getElementById('tabSaleDate').classList.toggle('active',  mode === 'sale');
+    }
+
+    function applyDateFilter() {
+      dateFrom = document.getElementById('dateFrom').value;
+      dateTo   = document.getElementById('dateTo').value;
+      updateTriggerLabel();
+      closePanel();
+      render();
+    }
+
+    function clearDateFilter() {
+      dateFrom = dateTo = '';
+      calClear('from');
+      calClear('to');
+      updateTriggerLabel();
+      closePanel();
+      render();
+    }
+
+    function updateTriggerLabel() {
+      const label = document.getElementById('dateTriggerLabel');
+      if (!dateFrom && !dateTo) { label.textContent = 'All dates'; return; }
+      const modeLabel = dateMode === 'event' ? 'Event' : 'Sale';
+      label.textContent = `${modeLabel}: ${dateFrom || '…'} → ${dateTo || '…'}`;
+    }
+
+    function closePanel() {
+      document.getElementById('datePanel').classList.remove('open');
+      document.getElementById('dateTrigger').classList.remove('open');
+    }
+
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('dateFilterWrap');
+      if (wrap && !wrap.contains(e.target)) closePanel();
+    });
+
+    /* ═══════════════════════════════════════════════
+       SEARCH
+    ═══════════════════════════════════════════════ */
+    function handleSearch() {
+      searchQ = document.getElementById('searchInput').value.trim().toLowerCase();
+      render();
+    }
+
+    /* ═══════════════════════════════════════════════
+       SORT
+    ═══════════════════════════════════════════════ */
+    function sortBy(col) {
+      sortDir = sortCol === col ? (sortDir === 'asc' ? 'desc' : 'asc') : 'asc';
+      sortCol = col;
+      updateSortHeaders();
+      render();
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll('th').forEach(th => {
+        th.classList.remove('sort-asc','sort-desc');
+        const icon = th.querySelector('.sort-icon');
+        if (icon) icon.textContent = '↕';
+      });
+      if (!sortCol) return;
+      const th = document.getElementById('th-' + sortCol);
+      if (!th) return;
+      th.classList.add('sort-' + sortDir);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = sortDir === 'asc' ? '↑' : '↓';
+    }
+
+    /* ═══════════════════════════════════════════════
+       FILTER HELPERS
+    ═══════════════════════════════════════════════ */
+    function merchantMatchesSearch(m) {
+      if (!searchQ) return true;
+      if (m.merchant.toLowerCase().includes(searchQ)) return true;
+      return m.events.some(e => e.event.toLowerCase().includes(searchQ));
+    }
+
+    function eventMatchesSearch(e, merchantName) {
+      if (!searchQ) return true;
+      return merchantName.toLowerCase().includes(searchQ) ||
+             e.event.toLowerCase().includes(searchQ);
+    }
+
+    function eventMatchesDate(e) {
+      if (!dateFrom && !dateTo) return true;
+      const d = dateMode === 'event' ? e.eventDate : e.saleDate;
+      if (dateFrom && d < dateFrom) return false;
+      if (dateTo   && d > dateTo)   return false;
+      return true;
+    }
+
+
+    /* ═══════════════════════════════════════════════
+       RENDER
+    ═══════════════════════════════════════════════ */
+    function render() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      let merchants = RAW_DATA
+        .filter(m => merchantMatchesSearch(m))
+        .map(m => ({
+          ...m,
+          events: m.events.filter(e => eventMatchesSearch(e, m.merchant) && eventMatchesDate(e))
+        }))
+        .filter(m => m.events.length > 0);
+
+      if (sortCol === 'merchant') merchants.sort((a,b) => cmp(a.merchant, b.merchant));
+
+      const flat = [];
+      merchants.forEach(m => m.events.forEach(e => e.tiers.forEach(t => {
+        const f = calcFees(t.price, t.sold);
+        flat.push({ merchant: m.merchant, event: e.event, ...f, sold: t.sold });
+      })));
+      if (!merchants.length) {
+        tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="big">🔍</div><p>No results match your search or filters.</p></div></td></tr>`;
+        document.getElementById('resultMeta').textContent = '';
+        return;
+      }
+
+      const totalEvents = merchants.reduce((s,m) => s + m.events.length, 0);
+      document.getElementById('resultMeta').textContent =
+        `${merchants.length} merchant${merchants.length !== 1 ? 's' : ''} · ${totalEvents} event${totalEvents !== 1 ? 's' : ''}`;
+
+      merchants.forEach(m => {
+        const mFlat    = [];
+        m.events.forEach(e => e.tiers.forEach(t => { const f = calcFees(t.price, t.sold); mFlat.push({...f, sold: t.sold}); }));
+        const mGross   = mFlat.reduce((s,r) => s + r.gross,    0);
+        const mStFee   = mFlat.reduce((s,r) => s + r.stFee,    0);
+        const mMFee    = mFlat.reduce((s,r) => s + r.merchFee, 0);
+        const mNet     = mFlat.reduce((s,r) => s + r.netPayout,0);
+        const mSold    = mFlat.reduce((s,r) => s + r.sold,     0);
+        const mExp     = expandedMerchants.has(m.merchantId);
+
+        const mRow = document.createElement('tr');
+        mRow.className = 'merchant-row' + (mExp ? ' expanded-row' : '');
+        mRow.innerHTML = `
+          <td>
+            <button class="expand-btn ${mExp ? 'open' : ''}" onclick="toggleMerchant(${m.merchantId})">
+              <span class="expand-chevron">▶</span>
+              <a href="merchant-detail.html?id=${m.merchantId}" onclick="event.stopPropagation()" style="color:var(--accent);text-decoration:none;font-weight:700;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${m.merchant}</a>
+            </button>
+          </td>
+          <td class="td-muted">${m.events.length} event${m.events.length !== 1 ? 's' : ''}</td>
+          <td class="td-muted">—</td>
+          <td class="text-right td-muted">—</td>
+          <td class="text-right"><span class="money">${mSold.toLocaleString()}</span></td>
+          <td class="text-right"><span class="money money-green">$${fmt(mGross)}</span></td>
+          <td class="text-right"><span class="money">$${fmt(mStFee)}</span></td>
+          <td class="text-right"><span class="money">$${fmt(mMFee)}</span></td>
+          <td class="text-right"><span class="money money-green">$${fmt(mNet)}</span></td>
+          <td>—</td>
+        `;
+        tbody.appendChild(mRow);
+
+        if (!mExp) return;
+
+        let events = [...m.events];
+        if (sortCol === 'event') events.sort((a,b) => cmp(a.event, b.event));
+
+        events.forEach(e => {
+          const eFlat  = e.tiers.map(t => ({...t, ...calcFees(t.price, t.sold)}));
+          const eGross = eFlat.reduce((s,r) => s + r.gross,    0);
+          const eStFee = eFlat.reduce((s,r) => s + r.stFee,    0);
+          const eMFee  = eFlat.reduce((s,r) => s + r.merchFee, 0);
+          const eNet   = eFlat.reduce((s,r) => s + r.netPayout,0);
+          const eSold  = eFlat.reduce((s,r) => s + r.sold,     0);
+          const status = e.eventDate >= TODAY ? 'Upcoming' : 'Completed';
+          const badgeCls = status === 'Upcoming' ? 'badge-blue' : 'badge-green';
+          const eExp   = expandedEvents.has(e.eventId);
+
+          const eRow = document.createElement('tr');
+          eRow.className = 'event-row nested-row' + (eExp ? ' expanded-row' : '');
+          eRow.innerHTML = `
+            <td></td>
+            <td>
+              <button class="event-expand-btn ${eExp ? 'open' : ''}" onclick="toggleEvent(${e.eventId})">
+                <span class="event-chevron">▶</span>
+                ${e.event}
+              </button>
+              <div class="event-date-tag">${e.eventDate}</div>
+            </td>
+            <td class="td-muted">${e.tiers.length} tier${e.tiers.length !== 1 ? 's' : ''}</td>
+            <td class="text-right td-muted">—</td>
+            <td class="text-right"><span class="money">${eSold.toLocaleString()}</span></td>
+            <td class="text-right"><span class="money money-green">$${fmt(eGross)}</span></td>
+            <td class="text-right"><span class="money">$${fmt(eStFee)}</span></td>
+            <td class="text-right"><span class="money">$${fmt(eMFee)}</span></td>
+            <td class="text-right"><span class="money money-green">$${fmt(eNet)}</span></td>
+            <td><span class="badge ${badgeCls}">${status}</span></td>
+          `;
+          tbody.appendChild(eRow);
+
+          if (!eExp) return;
+
+          let tiers = [...eFlat];
+          if (sortCol === 'tier')       tiers.sort((a,b) => cmp(a.tier, b.tier));
+          else if (sortCol === 'price') tiers.sort((a,b) => cmp(a.price, b.price));
+          else if (sortCol === 'sold')  tiers.sort((a,b) => cmp(a.sold,  b.sold));
+          else if (sortCol === 'gross') tiers.sort((a,b) => cmp(a.gross, b.gross));
+          else if (sortCol === 'stFee') tiers.sort((a,b) => cmp(a.stFee, b.stFee));
+          else if (sortCol === 'merchFee')  tiers.sort((a,b) => cmp(a.merchFee,  b.merchFee));
+          else if (sortCol === 'netPayout') tiers.sort((a,b) => cmp(a.netPayout, b.netPayout));
+
+          tiers.forEach(t => {
+            const tRow = document.createElement('tr');
+            tRow.className = 'tier-row';
+            tRow.innerHTML = `
+              <td></td>
+              <td></td>
+              <td style="color:var(--text-secondary)">${t.tier}</td>
+              <td class="text-right"><span class="money">$${fmt(t.price)}</span></td>
+              <td class="text-right"><span class="money">${t.sold.toLocaleString()}</span></td>
+              <td class="text-right"><span class="money money-green">$${fmt(t.gross)}</span></td>
+              <td class="text-right"><span class="money">$${fmt(t.stFee)}</span></td>
+              <td class="text-right"><span class="money">$${fmt(t.merchFee)}</span></td>
+              <td class="text-right"><span class="money money-green">$${fmt(t.netPayout)}</span></td>
+              <td>—</td>
+            `;
+            tbody.appendChild(tRow);
+          });
+        });
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       EXPAND TOGGLES
+    ═══════════════════════════════════════════════ */
+    function toggleMerchant(id) {
+      if (expandedMerchants.has(id)) expandedMerchants.delete(id);
+      else expandedMerchants.add(id);
+      render();
+    }
+
+    function toggleEvent(id) {
+      if (expandedEvents.has(id)) expandedEvents.delete(id);
+      else expandedEvents.add(id);
+      render();
+    }
+
+    /* ═══════════════════════════════════════════════
+       EXPORT TO EXCEL (CSV)
+    ═══════════════════════════════════════════════ */
+    function exportToExcel() {
+      const headers = ['Merchant','Event','Event Date','Sale Date','Tier',
+                       'Price','Sold','Gross Revenue','SmartTab Fee','Merchant Fee','Net Payout','Status'];
+
+      let merchants = RAW_DATA
+        .filter(m => merchantMatchesSearch(m))
+        .map(m => ({ ...m, events: m.events.filter(e => eventMatchesSearch(e, m.merchant) && eventMatchesDate(e)) }))
+        .filter(m => m.events.length > 0);
+
+      const rows = [];
+      merchants.forEach(m => m.events.forEach(e => e.tiers.forEach(t => {
+        const f = calcFees(t.price, t.sold);
+        const status = e.eventDate >= TODAY ? 'Upcoming' : 'Completed';
+        rows.push([m.merchant, e.event, e.eventDate, e.saleDate, t.tier,
+                   t.price, t.sold, f.gross.toFixed(2), f.stFee.toFixed(2),
+                   f.merchFee.toFixed(2), f.netPayout.toFixed(2), status]);
+      })));
+
+      if (sortCol) {
+        const colMap = { merchant:0, event:1, tier:4, price:5, sold:6, gross:7, stFee:8, merchFee:9, netPayout:10, status:11 };
+        const idx = colMap[sortCol];
+        if (idx !== undefined) rows.sort((a,b) => {
+          const av = isNaN(a[idx]) ? a[idx] : +a[idx];
+          const bv = isNaN(b[idx]) ? b[idx] : +b[idx];
+          return sortDir === 'asc' ? (av>bv?1:av<bv?-1:0) : (av<bv?1:av>bv?-1:0);
+        });
+      }
+
+      const csv  = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const a    = Object.assign(document.createElement('a'), { href: url, download: `smarttab-ticketing-${TODAY}.csv` });
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ═══════════════════════════════════════════════
+       HELPERS
+    ═══════════════════════════════════════════════ */
+    function fmt(n) {
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function cmp(a, b) {
+      if (typeof a === 'string') a = a.toLowerCase();
+      if (typeof b === 'string') b = b.toLowerCase();
+      const r = a > b ? 1 : a < b ? -1 : 0;
+      return sortDir === 'asc' ? r : -r;
+    }
+
+    /* ═══════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════ */
+    render();
+  </script>
+</body>
+</html>

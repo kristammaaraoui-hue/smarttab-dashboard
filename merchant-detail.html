@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTab — Merchant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page:        #07101f;
+      --bg-nav:         rgba(7,16,31,0.82);
+      --bg-card:        #0d1b30;
+      --bg-card-deep:   #091525;
+      --bg-input:       #0d1b30;
+      --bg-row-hover:   rgba(59,130,246,.06);
+      --bg-row-expand:  rgba(59,130,246,.04);
+      --bg-thead:       #091525;
+      --bg-row-alt:     rgba(255,255,255,.015);
+      --border:         rgba(255,255,255,.08);
+      --border-strong:  rgba(255,255,255,.13);
+      --border-focus:   #3b82f6;
+      --text-primary:   #f0f6ff;
+      --text-secondary: #7fa3c8;
+      --text-muted:     #4d6e8a;
+      --accent:         #3b82f6;
+      --accent-glow:    rgba(59,130,246,.25);
+      --accent-hover:   #60a5fa;
+      --accent-green:   #10b981;
+      --accent-red:     #f43f5e;
+      --accent-amber:   #f59e0b;
+      --accent-violet:  #8b5cf6;
+      --accent-cyan:    #06b6d4;
+      --shadow-card:    0 4px 24px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.04) inset;
+      --shadow-panel:   0 24px 64px rgba(0,0,0,.7);
+      --radius:         12px;
+      --radius-sm:      8px;
+      --radius-xs:      5px;
+      --nav-h:          60px;
+    }
+    body.light {
+      --bg-page:        #eef2f8;
+      --bg-nav:         rgba(255,255,255,.92);
+      --bg-card:        #ffffff;
+      --bg-card-deep:   #f4f7fb;
+      --bg-input:       #ffffff;
+      --bg-row-hover:   rgba(59,130,246,.05);
+      --bg-row-expand:  rgba(59,130,246,.03);
+      --bg-thead:       #f8fafd;
+      --bg-row-alt:     rgba(0,0,0,.018);
+      --border:         rgba(0,0,0,.09);
+      --border-strong:  rgba(0,0,0,.15);
+      --text-primary:   #0d1829;
+      --text-secondary: #4b6a8a;
+      --text-muted:     #8ba4be;
+      --accent-glow:    rgba(59,130,246,.15);
+      --shadow-card:    0 2px 16px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+      --shadow-panel:   0 16px 48px rgba(0,0,0,.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 200;
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 48px;
+      display: flex; align-items: center; height: var(--nav-h);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 800; letter-spacing: -.4px;
+      margin-right: 40px; white-space: nowrap;
+      color: var(--text-primary); text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 7px; display: flex; align-items: center;
+      justify-content: center; font-size: 14px;
+      box-shadow: 0 0 16px rgba(59,130,246,.4); flex-shrink: 0;
+    }
+    .nav-tabs { display: flex; flex: 1; }
+    .nav-tab {
+      padding: 0 16px; height: var(--nav-h);
+      display: flex; align-items: center;
+      font-size: 13.5px; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      text-decoration: none; white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 600; }
+    .nav-right { margin-left: auto; }
+    .theme-toggle {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 6px 14px;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      cursor: pointer; transition: all .15s; font-family: 'Open Sans', sans-serif;
+    }
+    .theme-toggle:hover { color: var(--text-primary); border-color: var(--accent); }
+
+    /* ── PAGE ── */
+    .page-content { max-width: 1280px; margin: 0 auto; padding: 36px 48px 64px; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      text-decoration: none; margin-bottom: 20px;
+      transition: color .15s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .page-header { margin-bottom: 28px; }
+    .page-title {
+      font-size: 26px; font-weight: 800; letter-spacing: -.5px;
+      background: linear-gradient(135deg, var(--text-primary) 40%, var(--text-secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; display: inline-block;
+    }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── STAT CARDS ── */
+    .stat-row {
+      display: grid; grid-template-columns: repeat(5,1fr);
+      gap: 14px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card), 0 8px 32px var(--accent-glow); }
+    .stat-card-accent { height: 3px; background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent 80%); }
+    .stat-card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .stat-icon-wrap {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 12%, transparent);
+      font-size: 17px;
+    }
+    .stat-value { font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+    .stat-label { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+
+    /* ── TOOLBAR ── */
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+    .search-icon-svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-input {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 10px 14px 10px 40px;
+      font-family: 'Open Sans', sans-serif; font-size: 13px; color: var(--text-primary);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    /* ── DATE FILTER ── */
+    .date-filter-wrap { position: relative; }
+    .date-trigger {
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      font-family: 'Open Sans', sans-serif; font-size: 13px; color: var(--text-primary);
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      min-width: 230px; user-select: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .date-trigger:hover { border-color: var(--border-focus); }
+    .date-trigger.open { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .date-trigger-label { flex: 1; }
+    .date-chevron { color: var(--text-muted); transition: transform .2s; display: flex; align-items: center; }
+    .date-trigger.open .date-chevron { transform: rotate(180deg); }
+    .date-panel {
+      position: absolute; top: calc(100% + 8px); left: 0; z-index: 400;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); box-shadow: var(--shadow-panel);
+      padding: 16px; min-width: 340px; display: none;
+    }
+    .date-panel.open { display: block; }
+    .date-mode-toggle {
+      display: flex; background: var(--bg-card-deep); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px; gap: 3px; margin-bottom: 16px;
+    }
+    .date-mode-btn {
+      flex: 1; padding: 7px 12px; border-radius: calc(var(--radius-sm) - 3px);
+      background: transparent; border: none;
+      font-family: 'Open Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+      color: var(--text-secondary); cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .date-mode-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(59,130,246,.4); }
+    .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .date-field-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+    .date-field-trigger {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-card-deep); border: 1px solid var(--border);
+      border-radius: var(--radius-xs); padding: 8px 10px;
+      font-family: 'Open Sans', sans-serif; font-size: 12.5px;
+      cursor: pointer; user-select: none; transition: border-color .15s; min-height: 36px;
+    }
+    .date-field-trigger:hover { border-color: var(--border-focus); }
+    .date-field-trigger.has-value { color: var(--text-primary); }
+    .date-field-trigger:not(.has-value) { color: var(--text-muted); }
+    .date-field-val { flex: 1; }
+    .mini-cal {
+      position: absolute; z-index: 500;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); box-shadow: var(--shadow-panel);
+      padding: 12px; min-width: 220px; display: none;
+    }
+    .mini-cal.open { display: block; }
+    .mini-cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .mini-cal-nav {
+      background: none; border: 1px solid var(--border); border-radius: var(--radius-xs);
+      color: var(--text-secondary); font-size: 14px; width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: color .15s, border-color .15s;
+      font-family: 'Open Sans', sans-serif; line-height: 1;
+    }
+    .mini-cal-nav:hover { color: var(--accent); border-color: var(--accent); }
+    .mini-cal-month { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+    .mini-cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .mini-cal-dow { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; padding: 3px 0 5px; }
+    .mini-cal-day { text-align: center; font-size: 12px; padding: 5px 3px; border-radius: 5px; cursor: pointer; color: var(--text-secondary); transition: background .1s, color .1s; }
+    .mini-cal-day:hover { background: var(--bg-row-hover); color: var(--text-primary); }
+    .mini-cal-day.today { color: var(--accent); font-weight: 700; }
+    .mini-cal-day.selected { background: var(--accent); color: #fff; font-weight: 700; }
+    .mini-cal-day.empty { pointer-events: none; }
+    .mini-cal-clear { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; text-align: center; }
+    .mini-cal-clear button { background: none; border: none; font-family: 'Open Sans', sans-serif; font-size: 11.5px; color: var(--text-muted); cursor: pointer; transition: color .15s; }
+    .mini-cal-clear button:hover { color: var(--accent-red); }
+    .date-panel-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .btn-sm { padding: 8px 16px; border-radius: var(--radius-xs); font-family: 'Open Sans', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(59,130,246,.35); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-strong); }
+    .btn-ghost:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+
+    .btn-export {
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 10px 18px;
+      font-family: 'Open Sans', sans-serif; font-size: 13px; font-weight: 600;
+      color: var(--text-primary); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; transition: all .15s; white-space: nowrap;
+    }
+    .btn-export:hover { border-color: var(--accent-green); color: var(--accent-green); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+
+    .result-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; font-weight: 500; }
+
+    /* ── TABLE ── */
+    .table-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+    .table-scroll { overflow-x: auto; max-height: 480px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 960px; }
+    thead tr { background: var(--bg-thead); border-bottom: 1px solid var(--border-strong); }
+    th {
+      position: sticky; top: 0; background: var(--bg-thead); z-index: 10;
+      padding: 10px 14px; text-align: left;
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .6px;
+      white-space: nowrap; cursor: pointer; user-select: none; transition: color .15s;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    th:hover { color: var(--text-primary); }
+    th .sort-icon { display: inline-block; margin-left: 4px; font-size: 10px; opacity: .35; }
+    th.sort-asc .sort-icon, th.sort-desc .sort-icon { opacity: 1; color: var(--accent); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-row-hover); }
+    tbody tr.expanded-row { background: var(--bg-row-expand); }
+    tbody tr:nth-child(even) { background: var(--bg-row-alt); }
+    tbody tr:nth-child(even):hover { background: var(--bg-row-hover); }
+    td { padding: 11px 14px; vertical-align: middle; white-space: nowrap; }
+    td.tr { text-align: right; }
+    td.td-muted { color: var(--text-secondary); font-size: 12.5px; }
+
+    tr.event-row td { background: rgba(59,130,246,.018); }
+    tr.event-row:hover td { background: var(--bg-row-hover); }
+    tr.event-row td:first-child { border-left: 3px solid rgba(59,130,246,.25); }
+    tr.tier-row td { font-size: 12.5px; }
+    tr.tier-row td:first-child { border-left: 3px solid transparent; }
+    .nested-row td:nth-child(1) { padding-left: 28px; }
+    .tier-row td:nth-child(2) { padding-left: 28px; }
+
+    .expand-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 13px; padding: 2px 6px 2px 0;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Open Sans', sans-serif; font-weight: 700; transition: color .15s;
+    }
+    .expand-btn:hover, .expand-btn.open { color: var(--accent); }
+    .expand-chevron {
+      width: 16px; height: 16px; border-radius: 4px;
+      background: rgba(59,130,246,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; transition: transform .2s, background .15s; flex-shrink: 0;
+    }
+    .expand-btn.open .expand-chevron { transform: rotate(90deg); background: rgba(59,130,246,.2); }
+    .event-expand-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-secondary); font-size: 12.5px; padding: 2px 6px 2px 0;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'Open Sans', sans-serif; font-weight: 600; transition: color .15s;
+    }
+    .event-expand-btn:hover, .event-expand-btn.open { color: var(--accent); }
+    .event-chevron { font-size: 9px; transition: transform .2s; display: inline-block; color: var(--text-muted); }
+    .event-expand-btn.open .event-chevron { transform: rotate(90deg); }
+    .event-date-tag { font-size: 11px; color: var(--text-muted); margin-top: 2px; padding-left: 19px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: .3px;
+    }
+    .badge::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.8; }
+    .badge-green { background: rgba(16,185,129,.12); color: var(--accent-green); border: 1px solid rgba(16,185,129,.2); }
+    .badge-blue  { background: rgba(59,130,246,.12);  color: var(--accent);       border: 1px solid rgba(59,130,246,.2); }
+    .money { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .money-green { color: var(--accent-green); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state .big { font-size: 32px; margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); }
+
+    /* ── HORIZ BAR CHART ── */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px 14px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 20px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) { .stat-row { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0 20px; }
+      .nav-tab { padding: 0 10px; font-size: 12.5px; }
+      .page-content { padding: 20px 20px 40px; }
+      .stat-row { grid-template-columns: repeat(2,1fr); }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-wrap { max-width: 100%; }
+      .date-trigger { min-width: 0; width: 100%; }
+      .date-panel { min-width: 0; width: 100%; left: 0; }
+      .btn-export { justify-content: center; }
+      .table-scroll { max-height: none; }
+    }
+    @media (max-width: 480px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="overview.html">
+      <span class="nav-logo-icon">⚡</span>SmartTab
+    </a>
+    <div class="nav-tabs">
+      <a class="nav-tab" href="overview.html">Overview</a>
+      <a class="nav-tab" href="smarttab-ticketing-dashboard.html">Ticketing</a>
+      <a class="nav-tab active" href="#">Merchants</a>
+      <a class="nav-tab" href="#">Payouts</a>
+      <a class="nav-tab" href="#">Settings</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="themeBtnLabel">Light</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-content">
+
+  <a class="back-link" href="overview.html">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    All Merchants
+  </a>
+
+  <div class="page-header">
+    <div class="page-title" id="merchantName">—</div>
+    <div class="page-subtitle" id="merchantSubtitle">—</div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stat-row">
+    <div class="stat-card" style="--card-accent:#8b5cf6">
+      <div class="stat-card-accent"></div>
+      <div class="stat-card-body">
+        <div class="stat-icon-wrap">🎟</div>
+        <div class="stat-value" id="sc-events">—</div>
+        <div class="stat-label">Events</div>
+      </div>
+    </div>
+    <div class="stat-card" style="--card-accent:#10b981">
+      <div class="stat-card-accent"></div>
+      <div class="stat-card-body">
+        <div class="stat-icon-wrap">✅</div>
+        <div class="stat-value" id="sc-tickets">—</div>
+        <div class="stat-label">Tickets Sold</div>
+      </div>
+    </div>
+    <div class="stat-card" style="--card-accent:#f59e0b">
+      <div class="stat-card-accent"></div>
+      <div class="stat-card-body">
+        <div class="stat-icon-wrap">💰</div>
+        <div class="stat-value" id="sc-gross">—</div>
+        <div class="stat-label">Gross Revenue</div>
+      </div>
+    </div>
+    <div class="stat-card" style="--card-accent:#06b6d4">
+      <div class="stat-card-accent"></div>
+      <div class="stat-card-body">
+        <div class="stat-icon-wrap">📊</div>
+        <div class="stat-value" id="sc-fees">—</div>
+        <div class="stat-label">SmartTab Fees</div>
+      </div>
+    </div>
+    <div class="stat-card" style="--card-accent:#3b82f6">
+      <div class="stat-card-accent"></div>
+      <div class="stat-card-body">
+        <div class="stat-icon-wrap">💳</div>
+        <div class="stat-value" id="sc-net">—</div>
+        <div class="stat-label">Net Payout</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search events…" oninput="handleSearch()" />
+    </div>
+    <div class="date-filter-wrap" id="dateFilterWrap">
+      <div class="date-trigger" id="dateTrigger" onclick="toggleDatePanel()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span class="date-trigger-label" id="dateTriggerLabel">All dates</span>
+        <span class="date-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+      </div>
+      <div class="date-panel" id="datePanel">
+        <div class="date-mode-toggle">
+          <button class="date-mode-btn active" id="tabEventDate" onclick="setDateMode('event')">Event Date</button>
+          <button class="date-mode-btn" id="tabSaleDate" onclick="setDateMode('sale')">Sale Date</button>
+        </div>
+        <div class="date-fields">
+          <div>
+            <div class="date-field-label">From</div>
+            <div class="date-field-trigger" id="fromTrigger" onclick="toggleMiniCal('from',event)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="date-field-val" id="fromDisplay">Select date</span>
+            </div>
+            <div class="mini-cal" id="calFrom"></div>
+            <input type="hidden" id="dateFrom" />
+          </div>
+          <div>
+            <div class="date-field-label">To</div>
+            <div class="date-field-trigger" id="toTrigger" onclick="toggleMiniCal('to',event)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="date-field-val" id="toDisplay">Select date</span>
+            </div>
+            <div class="mini-cal" id="calTo"></div>
+            <input type="hidden" id="dateTo" />
+          </div>
+        </div>
+        <div class="date-panel-actions">
+          <button class="btn-sm btn-primary" onclick="applyDateFilter()">Apply</button>
+          <button class="btn-sm btn-ghost" onclick="clearDateFilter()">Clear</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn-export" onclick="exportToExcel()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export to Excel
+    </button>
+  </div>
+
+  <div class="result-meta" id="resultMeta"></div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('event')" id="th-event">Event <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('tier')" id="th-tier">Tier <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('price')" id="th-price" style="text-align:right">Price <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('sold')" id="th-sold" style="text-align:right">Sold <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('gross')" id="th-gross" style="text-align:right">Gross Revenue <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('stFee')" id="th-stFee" style="text-align:right">SmartTab Fee <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('merchFee')" id="th-merchFee" style="text-align:right">Merchant Fee <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('netPayout')" id="th-netPayout" style="text-align:right">Net Payout <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('status')" id="th-status">Status <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Revenue by Event chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Revenue by Event</div>
+      <div class="card-subtitle">Gross revenue per event</div>
+    </div>
+    <div class="card-body">
+      <div id="horizChartWrap"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── DATA ── */
+  const ALL_MERCHANTS = [
+    { id:1, merchant:"The Rustic Barrel", joined:"2024-03-15", events:[
+      { eventId:101, event:"Summer Jazz Night", eventDate:"2026-07-12", saleDate:"2026-06-01",
+        tiers:[{tier:"General Admission",price:35,sold:120},{tier:"VIP Table",price:95,sold:18},{tier:"Early Bird",price:25,sold:55}] },
+      { eventId:102, event:"Wine & Cheese Tasting", eventDate:"2026-08-03", saleDate:"2026-06-15",
+        tiers:[{tier:"Standard",price:65,sold:40},{tier:"VIP Pairing",price:120,sold:12}] }
+    ]},
+    { id:2, merchant:"Neon Rooftop Bar", joined:"2024-06-01", events:[
+      { eventId:201, event:"New Year's Eve Bash", eventDate:"2026-12-31", saleDate:"2026-06-20",
+        tiers:[{tier:"General",price:75,sold:200},{tier:"Premium",price:150,sold:50},{tier:"Ultra VIP",price:350,sold:10}] }
+    ]},
+    { id:3, merchant:"Harbor House Kitchen", joined:"2023-11-20", events:[
+      { eventId:301, event:"Chef's Table Experience", eventDate:"2026-07-25", saleDate:"2026-06-10",
+        tiers:[{tier:"Single Seat",price:180,sold:16},{tier:"Pair",price:340,sold:8}] },
+      { eventId:302, event:"Seafood Festival", eventDate:"2026-08-15", saleDate:"2026-07-01",
+        tiers:[{tier:"Adult",price:55,sold:300},{tier:"Child",price:20,sold:180},{tier:"Family 4",price:130,sold:45}] }
+    ]},
+    { id:4, merchant:"The Blue Anchor Pub", joined:"2025-01-10", events:[
+      { eventId:401, event:"Trivia Night Live", eventDate:"2026-07-05", saleDate:"2026-06-25",
+        tiers:[{tier:"Per Person",price:15,sold:88}] }
+    ]}
+  ];
+
+  const ST_FEE = 0.05, MERCH_FEE = 0.08;
+  const TODAY = new Date().toISOString().slice(0,10);
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  function calcFees(price, sold) {
+    const gross = price * sold;
+    return { gross, stFee: gross*ST_FEE, merchFee: gross*MERCH_FEE, netPayout: gross*(1-ST_FEE-MERCH_FEE) };
+  }
+  function fmt(n) { return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  /* ── LOAD MERCHANT ── */
+  const params = new URLSearchParams(location.search);
+  const merchantId = parseInt(params.get('id')) || 1;
+  const MERCHANT = ALL_MERCHANTS.find(m => m.id === merchantId) || ALL_MERCHANTS[0];
+
+  // Set header
+  document.title = `SmartTab — ${MERCHANT.merchant}`;
+  document.getElementById('merchantName').textContent = MERCHANT.merchant;
+
+  // Calc totals for subtitle + stat cards
+  let totalSold=0, totalGross=0, totalST=0, totalNet=0;
+  MERCHANT.events.forEach(e => e.tiers.forEach(t => {
+    const f = calcFees(t.price, t.sold);
+    totalSold += t.sold; totalGross += f.gross; totalST += f.stFee; totalNet += f.netPayout;
+  }));
+  const joined = new Date(MERCHANT.joined + 'T00:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  document.getElementById('merchantSubtitle').textContent =
+    `${MERCHANT.events.length} events · ${totalSold.toLocaleString()} tickets sold · joined ${joined}`;
+  document.getElementById('sc-events').textContent  = MERCHANT.events.length;
+  document.getElementById('sc-tickets').textContent = totalSold.toLocaleString();
+  document.getElementById('sc-gross').textContent   = '$' + fmt(totalGross);
+  document.getElementById('sc-fees').textContent    = '$' + fmt(totalST);
+  document.getElementById('sc-net').textContent     = '$' + fmt(totalNet);
+
+  /* ── STATE ── */
+  let sortCol='', sortDir='asc', searchQ='', dateMode='event', dateFrom='', dateTo='';
+  let expandedEvents = new Set();
+
+  /* ── THEME ── */
+  function toggleTheme() {
+    document.body.classList.toggle('light');
+    document.getElementById('themeBtnLabel').textContent =
+      document.body.classList.contains('light') ? 'Dark' : 'Light';
+    drawHorizChart();
+  }
+
+  /* ── MINI CAL ── */
+  const calState = {
+    from: { selected:null, display: new Date() },
+    to:   { selected:null, display: new Date() }
+  };
+  function renderMiniCal(which) {
+    const state = calState[which];
+    const cal   = document.getElementById(which==='from'?'calFrom':'calTo');
+    const year  = state.display.getFullYear();
+    const month = state.display.getMonth();
+    const first = new Date(year,month,1).getDay();
+    const days  = new Date(year,month+1,0).getDate();
+    let html = `<div class="mini-cal-header">
+      <button class="mini-cal-nav" onclick="calNav('${which}',-1)">&#8249;</button>
+      <span class="mini-cal-month">${MONTHS[month]} ${year}</span>
+      <button class="mini-cal-nav" onclick="calNav('${which}',1)">&#8250;</button>
+    </div><div class="mini-cal-grid">
+      ${DAYS.map(d=>`<div class="mini-cal-dow">${d}</div>`).join('')}
+      ${Array(first).fill('<div class="mini-cal-day empty"></div>').join('')}`;
+    for (let d=1;d<=days;d++) {
+      const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const cls=['mini-cal-day', state.selected===ds?'selected':'', TODAY===ds?'today':''].filter(Boolean).join(' ');
+      html += `<div class="${cls}" onclick="calSelect('${which}','${ds}')">${d}</div>`;
+    }
+    html += `</div>`;
+    if (state.selected) html += `<div class="mini-cal-clear"><button onclick="calClear('${which}')">Clear date</button></div>`;
+    cal.innerHTML = html;
+  }
+  function toggleMiniCal(which, e) {
+    e.stopPropagation();
+    const from=document.getElementById('calFrom'), to=document.getElementById('calTo');
+    if (which==='from') { to.classList.remove('open'); const o=from.classList.toggle('open'); if(o) renderMiniCal('from'); }
+    else { from.classList.remove('open'); const o=to.classList.toggle('open'); if(o) renderMiniCal('to'); }
+  }
+  function calNav(which,dir) { calState[which].display.setMonth(calState[which].display.getMonth()+dir); renderMiniCal(which); }
+  function calSelect(which, ds) {
+    calState[which].selected = ds;
+    document.getElementById(which==='from'?'dateFrom':'dateTo').value = ds;
+    const trigger = document.getElementById(which==='from'?'fromTrigger':'toTrigger');
+    const display = document.getElementById(which==='from'?'fromDisplay':'toDisplay');
+    const [y,m,d] = ds.split('-');
+    display.textContent = new Date(+y,+m-1,+d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    trigger.classList.add('has-value');
+    document.getElementById(which==='from'?'calFrom':'calTo').classList.remove('open');
+    renderMiniCal(which);
+  }
+  function calClear(which) {
+    calState[which].selected = null;
+    document.getElementById(which==='from'?'dateFrom':'dateTo').value = '';
+    const trigger = document.getElementById(which==='from'?'fromTrigger':'toTrigger');
+    const display = document.getElementById(which==='from'?'fromDisplay':'toDisplay');
+    display.textContent = 'Select date'; trigger.classList.remove('has-value'); renderMiniCal(which);
+  }
+  document.addEventListener('click', e => {
+    ['calFrom','calTo'].forEach(id => { const el=document.getElementById(id); if(el&&!el.contains(e.target)) el.classList.remove('open'); });
+    const wrap=document.getElementById('dateFilterWrap');
+    if(wrap&&!wrap.contains(e.target)) closePanel();
+  });
+
+  /* ── DATE PANEL ── */
+  function toggleDatePanel() {
+    const panel=document.getElementById('datePanel'), trigger=document.getElementById('dateTrigger');
+    const open=panel.classList.toggle('open'); trigger.classList.toggle('open',open);
+  }
+  function setDateMode(mode) {
+    dateMode=mode;
+    document.getElementById('tabEventDate').classList.toggle('active',mode==='event');
+    document.getElementById('tabSaleDate').classList.toggle('active',mode==='sale');
+  }
+  function applyDateFilter() {
+    dateFrom=document.getElementById('dateFrom').value;
+    dateTo=document.getElementById('dateTo').value;
+    updateTriggerLabel(); closePanel(); render();
+  }
+  function clearDateFilter() {
+    dateFrom=dateTo=''; calClear('from'); calClear('to');
+    updateTriggerLabel(); closePanel(); render();
+  }
+  function updateTriggerLabel() {
+    const label=document.getElementById('dateTriggerLabel');
+    if(!dateFrom&&!dateTo){label.textContent='All dates';return;}
+    label.textContent=`${dateMode==='event'?'Event':'Sale'}: ${dateFrom||'…'} → ${dateTo||'…'}`;
+  }
+  function closePanel() {
+    document.getElementById('datePanel').classList.remove('open');
+    document.getElementById('dateTrigger').classList.remove('open');
+  }
+
+  /* ── SEARCH ── */
+  function handleSearch() { searchQ=document.getElementById('searchInput').value.trim().toLowerCase(); render(); }
+
+  /* ── SORT ── */
+  function sortBy(col) {
+    sortDir = sortCol===col ? (sortDir==='asc'?'desc':'asc') : 'asc';
+    sortCol = col;
+    updateSortHeaders(); render();
+  }
+  function updateSortHeaders() {
+    document.querySelectorAll('th').forEach(th => {
+      th.classList.remove('sort-asc','sort-desc');
+      const icon=th.querySelector('.sort-icon'); if(icon) icon.textContent='↕';
+    });
+    if(!sortCol) return;
+    const th=document.getElementById('th-'+sortCol); if(!th) return;
+    th.classList.add('sort-'+sortDir);
+    const icon=th.querySelector('.sort-icon'); if(icon) icon.textContent=sortDir==='asc'?'↑':'↓';
+  }
+
+  /* ── FILTER ── */
+  function eventMatchesSearch(e) { return !searchQ || e.event.toLowerCase().includes(searchQ); }
+  function eventMatchesDate(e) {
+    if(!dateFrom&&!dateTo) return true;
+    const d = dateMode==='event' ? e.eventDate : e.saleDate;
+    if(dateFrom&&d<dateFrom) return false;
+    if(dateTo&&d>dateTo) return false;
+    return true;
+  }
+
+  /* ── RENDER ── */
+  function render() {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    const events = MERCHANT.events.filter(e => eventMatchesSearch(e) && eventMatchesDate(e));
+
+    if (!events.length) {
+      tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="big">🔍</div><p>No events match your filters.</p></div></td></tr>`;
+      document.getElementById('resultMeta').textContent = '';
+      return;
+    }
+
+    document.getElementById('resultMeta').textContent = `${events.length} event${events.length!==1?'s':''}`;
+
+    let sortedEvents = [...events];
+    if (sortCol==='event') sortedEvents.sort((a,b)=>cmp(a.event,b.event));
+
+    sortedEvents.forEach(e => {
+      const eFlat  = e.tiers.map(t => ({...t,...calcFees(t.price,t.sold)}));
+      const eGross = eFlat.reduce((s,r)=>s+r.gross,0);
+      const eStFee = eFlat.reduce((s,r)=>s+r.stFee,0);
+      const eMFee  = eFlat.reduce((s,r)=>s+r.merchFee,0);
+      const eNet   = eFlat.reduce((s,r)=>s+r.netPayout,0);
+      const eSold  = eFlat.reduce((s,r)=>s+r.sold,0);
+      const status = e.eventDate>=TODAY?'Upcoming':'Completed';
+      const eExp   = expandedEvents.has(e.eventId);
+
+      const eRow = document.createElement('tr');
+      eRow.className = 'event-row' + (eExp?' expanded-row':'');
+      eRow.innerHTML = `
+        <td>
+          <button class="event-expand-btn ${eExp?'open':''}" onclick="toggleEvent(${e.eventId})">
+            <span class="event-chevron">▶</span>${e.event}
+          </button>
+          <div class="event-date-tag">${e.eventDate}</div>
+        </td>
+        <td class="td-muted">${e.tiers.length} tier${e.tiers.length!==1?'s':''}</td>
+        <td class="tr td-muted">—</td>
+        <td class="tr"><span class="money">${eSold.toLocaleString()}</span></td>
+        <td class="tr"><span class="money money-green">$${fmt(eGross)}</span></td>
+        <td class="tr"><span class="money">$${fmt(eStFee)}</span></td>
+        <td class="tr"><span class="money">$${fmt(eMFee)}</span></td>
+        <td class="tr"><span class="money money-green">$${fmt(eNet)}</span></td>
+        <td><span class="badge ${status==='Upcoming'?'badge-blue':'badge-green'}">${status}</span></td>`;
+      tbody.appendChild(eRow);
+
+      if (!eExp) return;
+      let tiers = [...eFlat];
+      if (sortCol==='tier')       tiers.sort((a,b)=>cmp(a.tier,b.tier));
+      else if(sortCol==='price')  tiers.sort((a,b)=>cmp(a.price,b.price));
+      else if(sortCol==='sold')   tiers.sort((a,b)=>cmp(a.sold,b.sold));
+      else if(sortCol==='gross')  tiers.sort((a,b)=>cmp(a.gross,b.gross));
+      else if(sortCol==='stFee')  tiers.sort((a,b)=>cmp(a.stFee,b.stFee));
+      else if(sortCol==='merchFee')   tiers.sort((a,b)=>cmp(a.merchFee,b.merchFee));
+      else if(sortCol==='netPayout')  tiers.sort((a,b)=>cmp(a.netPayout,b.netPayout));
+
+      tiers.forEach(t => {
+        const tRow = document.createElement('tr');
+        tRow.className = 'tier-row nested-row';
+        tRow.innerHTML = `
+          <td></td>
+          <td style="color:var(--text-secondary)">${t.tier}</td>
+          <td class="tr"><span class="money">$${fmt(t.price)}</span></td>
+          <td class="tr"><span class="money">${t.sold.toLocaleString()}</span></td>
+          <td class="tr"><span class="money money-green">$${fmt(t.gross)}</span></td>
+          <td class="tr"><span class="money">$${fmt(t.stFee)}</span></td>
+          <td class="tr"><span class="money">$${fmt(t.merchFee)}</span></td>
+          <td class="tr"><span class="money money-green">$${fmt(t.netPayout)}</span></td>
+          <td>—</td>`;
+        tbody.appendChild(tRow);
+      });
+    });
+  }
+
+  function toggleEvent(id) {
+    if(expandedEvents.has(id)) expandedEvents.delete(id); else expandedEvents.add(id);
+    render();
+  }
+
+  /* ── EXPORT ── */
+  function exportToExcel() {
+    const headers = ['Event','Event Date','Sale Date','Tier','Price','Sold','Gross Revenue','SmartTab Fee','Merchant Fee','Net Payout','Status'];
+    const events  = MERCHANT.events.filter(e => eventMatchesSearch(e) && eventMatchesDate(e));
+    const rows = [];
+    events.forEach(e => e.tiers.forEach(t => {
+      const f = calcFees(t.price,t.sold);
+      rows.push([e.event,e.eventDate,e.saleDate,t.tier,t.price,t.sold,
+        f.gross.toFixed(2),f.stFee.toFixed(2),f.merchFee.toFixed(2),f.netPayout.toFixed(2),
+        e.eventDate>=TODAY?'Upcoming':'Completed']);
+    }));
+    const csv  = [headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'),{href:url,download:`${MERCHANT.merchant.replace(/\s+/g,'-').toLowerCase()}-${TODAY}.csv`});
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  /* ── HORIZ BAR CHART ── */
+  function drawHorizChart() {
+    const wrap  = document.getElementById('horizChartWrap');
+    const events = MERCHANT.events.map(e => {
+      const gross = e.tiers.reduce((s,t)=>s+calcFees(t.price,t.sold).gross, 0);
+      return { name: e.event, gross };
+    }).sort((a,b) => b.gross - a.gross);
+
+    const isLight = document.body.classList.contains('light');
+    const barColor = '#3b82f6';
+    const textCol  = isLight ? '#4b6a8a' : '#7fa3c8';
+    const gridCol  = isLight ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.05)';
+    const valCol   = isLight ? '#0d1829' : '#f0f6ff';
+
+    const rowH   = 44;
+    const padL   = 180;
+    const padR   = 80;
+    const padT   = 8;
+    const W      = wrap.clientWidth || 600;
+    const H      = padT + events.length * rowH + 8;
+    const chartW = W - padL - padR;
+    const maxVal = Math.max(...events.map(e=>e.gross));
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" width="100%" height="${H}">`;
+
+    events.forEach((e, i) => {
+      const y    = padT + i * rowH;
+      const barW = (e.gross / maxVal) * chartW;
+      const mid  = y + rowH/2;
+
+      // label
+      const label = e.name.length > 22 ? e.name.slice(0,20)+'…' : e.name;
+      svg += `<text x="${padL - 10}" y="${mid + 4}" text-anchor="end"
+        font-family="Open Sans,sans-serif" font-size="12" font-weight="600" fill="${textCol}">${label}</text>`;
+
+      // bar
+      svg += `<rect x="${padL}" y="${y + 10}" width="${barW}" height="${rowH - 20}"
+        rx="4" fill="${barColor}" opacity="0.85"/>`;
+
+      // value
+      svg += `<text x="${padL + barW + 8}" y="${mid + 4}"
+        font-family="Open Sans,sans-serif" font-size="12" font-weight="700" fill="${valCol}">$${(e.gross/1000).toFixed(1)}k</text>`;
+
+      // grid line
+      if (i < events.length - 1) {
+        svg += `<line x1="${padL}" y1="${y + rowH}" x2="${W - padR + 50}" y2="${y + rowH}" stroke="${gridCol}" stroke-width="1"/>`;
+      }
+    });
+
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+  }
+
+  /* ── HELPERS ── */
+  function cmp(a,b) {
+    if(typeof a==='string') a=a.toLowerCase(), b=b.toLowerCase();
+    const r = a>b?1:a<b?-1:0;
+    return sortDir==='asc'?r:-r;
+  }
+
+  /* ── INIT ── */
+  render();
+  drawHorizChart();
+  window.addEventListener('resize', drawHorizChart);
+</script>
+</body>
+</html>
